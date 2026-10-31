@@ -44,12 +44,17 @@ export function useFixedMenu(estimatedHeight: number) {
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", onDismiss);
-    window.addEventListener("scroll", onDismiss, true);
+    // Le défilement à l'intérieur du menu (sous-menu long) ne doit pas le fermer.
+    function onScroll(e: Event) {
+      if (e.target instanceof Node && menuRef.current?.contains(e.target)) return;
+      setOpen(false);
+    }
+    window.addEventListener("scroll", onScroll, true);
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onDismiss);
-      window.removeEventListener("scroll", onDismiss, true);
+      window.removeEventListener("scroll", onScroll, true);
     };
   }, [open]);
 

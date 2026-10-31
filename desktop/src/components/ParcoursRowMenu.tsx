@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
 import type { ParcoursFolder } from "../types";
 import { useFixedMenu } from "../use-fixed-menu";
 
@@ -15,10 +15,23 @@ interface ParcoursRowMenuProps {
 export function ParcoursRowMenu({ siteUrl, folders, folderId, onOpenSite, onMove }: ParcoursRowMenuProps) {
   const { open, pos, buttonRef, menuRef, toggle, close } = useFixedMenu(200);
   const [moveOpen, setMoveOpen] = useState(false);
+  const [subStyle, setSubStyle] = useState<CSSProperties>({});
 
   useEffect(() => {
     if (!open) setMoveOpen(false);
   }, [open]);
+
+  /** Place la liste des dossiers dans la fenêtre : défile si elle est trop longue, ne déborde pas en bas. */
+  function toggleMove(e: MouseEvent<HTMLButtonElement>) {
+    if (moveOpen) return setMoveOpen(false);
+    const rect = e.currentTarget.getBoundingClientRect();
+    const margin = 8;
+    const maxHeight = window.innerHeight - 2 * margin;
+    const wanted = Math.min(maxHeight, (folders.length + 1) * 36 + 12);
+    const top = Math.max(margin, Math.min(rect.top - 6, window.innerHeight - margin - wanted));
+    setSubStyle({ position: "fixed", top, right: window.innerWidth - rect.left + 4, maxHeight, overflowY: "auto" });
+    setMoveOpen(true);
+  }
 
   return (
     <>
@@ -58,12 +71,12 @@ export function ParcoursRowMenu({ siteUrl, folders, folderId, onOpenSite, onMove
               aria-haspopup="menu"
               aria-expanded={moveOpen}
               className="part-actions__item part-actions__item--sub"
-              onClick={() => setMoveOpen((o) => !o)}
+              onClick={toggleMove}
             >
               <span>Déplacer vers un dossier</span>
             </button>
             {moveOpen && (
-              <div className="part-actions__menu part-actions__menu--sub" role="menu">
+              <div className="part-actions__menu part-actions__menu--sub" role="menu" style={subStyle}>
                 {[{ id: null, name: "Non classé" }, ...folders].map((f) => (
                   <button
                     key={f.id ?? "none"}

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -146,17 +146,34 @@ function ParcoursPage() {
     ? towns
     : towns.filter((t, i) => i < TOWNS_SHOWN || selectedTowns.has(t.town));
 
+  // Les bornes des curseurs suivent le dossier choisi, pas l'ensemble des parcours.
+  const folderParcours = useMemo(
+    () =>
+      parcoursList.filter((p) => {
+        if (folderFilter === "all") return true;
+        if (folderFilter === "none") return p.folder_id == null || !folderNameById.has(p.folder_id);
+        return p.folder_id === folderFilter;
+      }),
+    [parcoursList, folderFilter, folderNameById]
+  );
+
   const distanceBounds = useMemo<[number, number]>(() => {
-    if (parcoursList.length === 0) return [0, 0];
-    const values = parcoursList.map((p) => p.distance_km);
+    if (folderParcours.length === 0) return [0, 0];
+    const values = folderParcours.map((p) => p.distance_km);
     return [Math.floor(Math.min(...values)), Math.ceil(Math.max(...values))];
-  }, [parcoursList]);
+  }, [folderParcours]);
 
   const elevationBounds = useMemo<[number, number]>(() => {
-    if (parcoursList.length === 0) return [0, 0];
-    const values = parcoursList.map((p) => p.elevation_m);
+    if (folderParcours.length === 0) return [0, 0];
+    const values = folderParcours.map((p) => p.elevation_m);
     return [Math.floor(Math.min(...values)), Math.ceil(Math.max(...values))];
-  }, [parcoursList]);
+  }, [folderParcours]);
+
+  // Changer de dossier remet les curseurs aux bornes du nouveau dossier.
+  useEffect(() => {
+    setDistanceRange(null);
+    setElevationRange(null);
+  }, [folderFilter]);
 
   const effectiveDistanceRange = distanceRange ?? distanceBounds;
   const effectiveElevationRange = elevationRange ?? elevationBounds;

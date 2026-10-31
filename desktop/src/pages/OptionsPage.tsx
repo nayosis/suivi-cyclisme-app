@@ -7,6 +7,7 @@ import { exportToFile, importFromFile } from "../data-transfer";
 import { backupToFile, pickBackupFile, restoreFromFile } from "../backup";
 import { useTheme, type ThemeMode } from "../theme-context";
 import { HeatmapPalettePicker } from "../components/HeatmapPalettePicker";
+import { ChangelogView } from "../components/ChangelogView";
 import { useOrsApiKey, useOrsQuota } from "../ors-context";
 import { formatOrsQuota } from "../ors-quota";
 import { errorMessage } from "../format";
@@ -41,13 +42,14 @@ interface StatusMessage {
   text: string;
 }
 
-type OptionsSectionId = "personnalisation" | "configuration" | "sauvegarde" | "technique";
+type OptionsSectionId = "personnalisation" | "configuration" | "sauvegarde" | "technique" | "nouveautes";
 
 const OPTIONS_SECTIONS: { id: OptionsSectionId; label: string; hint: string }[] = [
   { id: "personnalisation", label: "Personnalisation", hint: "Thème, couleurs" },
   { id: "configuration", label: "Configuration", hint: "Clé API, quota" },
   { id: "sauvegarde", label: "Sauvegarde et bases", hint: "Sauvegarder, restaurer, bases" },
   { id: "technique", label: "Technique", hint: "Export, réinitialisation, version" },
+  { id: "nouveautes", label: "Nouveautés", hint: "Historique des versions" },
 ];
 
 const SECTION_STORAGE_KEY = "suivi-cyclisme-options-section";
@@ -508,6 +510,8 @@ L'état actuel est conservé dans une copie de sécurité à côté de la base. 
 
             </>
           )}
+
+          {section === "nouveautes" && <ChangelogView currentVersion={appVersion} />}
         </div>
       </div>
 
