@@ -8,11 +8,22 @@ interface ParcoursRowMenuProps {
   /** Dossier actuel du parcours (`null` = non classé). */
   folderId: number | null;
   onOpenSite: () => void;
+  /** Partage par WhatsApp ou copie du message ; désactivés quand le parcours n'a pas de lien. */
+  onShareWhatsapp: () => void;
+  onCopyMessage: () => void;
   onMove: (folderId: number | null) => void;
 }
 
 /** Bouton « ⋯ » d'une ligne de la liste des parcours : lien du site et déplacement vers un dossier. */
-export function ParcoursRowMenu({ siteUrl, folders, folderId, onOpenSite, onMove }: ParcoursRowMenuProps) {
+export function ParcoursRowMenu({
+  siteUrl,
+  folders,
+  folderId,
+  onOpenSite,
+  onShareWhatsapp,
+  onCopyMessage,
+  onMove,
+}: ParcoursRowMenuProps) {
   const { open, pos, buttonRef, menuRef, toggle, close } = useFixedMenu(200);
   const [moveOpen, setMoveOpen] = useState(false);
   const [subStyle, setSubStyle] = useState<CSSProperties>({});
@@ -60,6 +71,36 @@ export function ParcoursRowMenu({ siteUrl, folders, folderId, onOpenSite, onMove
           >
             <span>
               Voir le site ↗
+              {!siteUrl && <small>Aucun lien renseigné</small>}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="part-actions__item"
+            disabled={!siteUrl}
+            onClick={() => {
+              close();
+              onShareWhatsapp();
+            }}
+          >
+            <span>
+              Partager sur WhatsApp
+              {!siteUrl && <small>Aucun lien renseigné</small>}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="part-actions__item"
+            disabled={!siteUrl}
+            onClick={() => {
+              close();
+              onCopyMessage();
+            }}
+          >
+            <span>
+              Copier le message
               {!siteUrl && <small>Aucun lien renseigné</small>}
             </span>
           </button>

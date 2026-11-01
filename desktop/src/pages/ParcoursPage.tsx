@@ -14,6 +14,7 @@ import { buildParcoursColorMap } from "../parcours-colors";
 import { parcoursSource, PARCOURS_SOURCE_LABEL } from "../parcours-source";
 import { windMatch, WIND_MATCH_HINT, WIND_MATCH_LABEL } from "../wind";
 import { errorMessage, formatNumber } from "../format";
+import { buildShareMessage, whatsappUrl } from "../parcours-share";
 import { invalidateParcours, parcoursKey } from "../query-client";
 import { rootRoute } from "../routes/root";
 
@@ -74,6 +75,7 @@ function ParcoursPage() {
   const folders = foldersQuery.data ?? [];
 
   const [openError, setOpenError] = useState<string | null>(null);
+  const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
   const [folderFilter, setFolderFilter] = useState<FolderFilter>("all");
   const [folderModal, setFolderModal] = useState<{ folder?: ParcoursFolder } | null>(null);
   const [selectedTowns, setSelectedTowns] = useState<Set<string>>(new Set());
@@ -248,6 +250,24 @@ function ParcoursPage() {
     setOpenError(null);
     try {
       await openUrl(url);
+    } catch (err) {
+      setOpenError(errorMessage(err));
+    }
+  }
+
+  async function handleShareWhatsapp(p: ParcoursSummary) {
+    const message = buildShareMessage(p);
+    if (message) await handleOpenSite(whatsappUrl(message));
+  }
+
+  async function handleCopyMessage(p: ParcoursSummary) {
+    const message = buildShareMessage(p);
+    if (!message) return;
+    setOpenError(null);
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopiedNotice(`Message copié : « ${p.name} »`);
+      window.setTimeout(() => setCopiedNotice(null), 3000);
     } catch (err) {
       setOpenError(errorMessage(err));
     }
@@ -528,6 +548,8 @@ function ParcoursPage() {
                               folders={folders}
                               folderId={p.folder_id}
                               onOpenSite={() => handleOpenSite(p.site_url!)}
+                              onShareWhatsapp={() => handleShareWhatsapp(p)}
+                              onCopyMessage={() => handleCopyMessage(p)}
                               onMove={(folderId) => handleMove(p.id, folderId)}
                             />
                           </td>
@@ -540,6 +562,7 @@ function ParcoursPage() {
             )}
           </div>
           {openError && <div className="error-text">{openError}</div>}
+          {copiedNotice && <div className="success-text">{copiedNotice}</div>}
         </section>
 
         {showMap && (
