@@ -30,6 +30,34 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.9.0",
+    date: "2026-11-02",
+    groups: [
+      {
+        title: "Nouveautés",
+        items: [
+          {
+            text: "**Partage sur WhatsApp** : dans le menu ⋯ de chaque parcours, « Partager sur WhatsApp » ouvre WhatsApp avec un message prêt à envoyer (nom, distance, dénivelé, départ, direction et lien). « Copier le message » place le même texte dans le presse-papiers. Les deux sont désactivés pour un parcours sans lien.",
+          },
+          {
+            text: "Nouvelle section **Nouveautés** dans Options : historique des versions, avec un lien vers le dépôt GitHub et vers chaque release.",
+          },
+          {
+            text: "Les curseurs de distance et de dénivelé de la page Parcours s'adaptent au **dossier choisi**.",
+          },
+        ],
+      },
+      {
+        title: "Corrections",
+        items: [
+          {
+            text: "Menu « Déplacer vers un dossier » : la liste reste entièrement accessible, même avec beaucoup de dossiers et pour un parcours en bas de la liste.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: "2.8.0",
     date: "2026-10-31",
     groups: [
